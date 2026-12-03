@@ -1,0 +1,47 @@
+<mujoco model="objets">
+  <body name="seringue" pos="0.2119 -0.1658 0.7660">
+    <freejoint name="seringue_free"/>
+    <geom name="seringue_g" type="cylinder" size="0.0210 0.0450" mass="0.0499" rgba="0.85 0.55 0.25 1"
+          condim="4" friction="1.0 0.02 0.001"/>
+  </body>
+  <body name="libre_2" pos="0.1544 -0.0863 0.7593">
+    <freejoint name="libre_2_free"/>
+    <geom name="libre_2_g" type="cylinder" size="0.0174 0.0383" mass="0.0291" rgba="0.85 0.55 0.25 1"
+          condim="4" friction="1.0 0.02 0.001"/>
+  </body>
+  <body name="gants" pos="0.1544 0.0057 0.7615">
+    <freejoint name="gants_free"/>
+    <geom name="gants_g" type="cylinder" size="0.0184 0.0405" mass="0.0344" rgba="0.85 0.55 0.25 1"
+          condim="4" friction="1.0 0.02 0.001"/>
+  </body>
+  <body name="serum_phy" pos="0.2009 0.1262 0.7660">
+    <freejoint name="serum_phy_free"/>
+    <geom name="serum_phy_g" type="cylinder" size="0.0300 0.0450" mass="0.1018" rgba="0.85 0.55 0.25 1"
+          condim="4" friction="1.0 0.02 0.001"/>
+  </body>
+  <body name="pansement_thoracique" pos="0.2544 -0.0743 0.7660">
+    <freejoint name="pansement_thoracique_free"/>
+    <geom name="pansement_thoracique_g" type="cylinder" size="0.0294 0.0450" mass="0.0978" rgba="0.85 0.55 0.25 1"
+          condim="4" friction="1.0 0.02 0.001"/>
+  </body>
+  <body name="gaz" pos="0.2544 0.0177 0.7660">
+    <freejoint name="gaz_free"/>
+    <geom name="gaz_g" type="cylinder" size="0.0215 0.0450" mass="0.0523" rgba="0.85 0.55 0.25 1"
+          condim="4" friction="1.0 0.02 0.001"/>
+  </body>
+  <body name="doliprane" pos="0.3509 -0.1083 0.7660">
+    <freejoint name="doliprane_free"/>
+    <geom name="doliprane_g" type="cylinder" size="0.0285 0.0450" mass="0.0919" rgba="0.85 0.55 0.25 1"
+          condim="4" friction="1.0 0.02 0.001"/>
+  </body>
+  <body name="rouleau" pos="0.3509 0.0167 0.7505">
+    <freejoint name="rouleau_free"/>
+    <geom name="rouleau_g" type="cylinder" size="0.0134 0.0295" mass="0.0133" rgba="0.85 0.55 0.25 1"
+          condim="4" friction="1.0 0.02 0.001"/>
+  </body>
+  <body name="ciseaux" pos="0.3399 0.1252 0.7660">
+    <freejoint name="ciseaux_free"/>
+    <geom name="ciseaux_g" type="cylinder" size="0.0300 0.0450" mass="0.1018" rgba="0.85 0.55 0.25 1"
+          condim="4" friction="1.0 0.02 0.001"/>
+  </body>
+</mujoco>

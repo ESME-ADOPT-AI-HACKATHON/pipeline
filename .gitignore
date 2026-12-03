@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv*/
+*.mp4
+*.webm
+models/vosk-model-*
+banc/meshes_g1d
+banc/scene_*.xml
+banc/diag_vue/
+banc/diag2/
+banc/diag3/
+banc/vue_debug_*.jpg
+banc/plan_image.json
+banc/data/

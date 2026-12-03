@@ -1,0 +1,43 @@
+<mujoco model="plateau">
+  <body name="plateau" pos="0.2 0.0 -0.13">
+    <geom name="plat_fond" type="box" size="0.1340 0.1950 0.0050" pos="0.0000 0.0000 -0.0050" rgba="0.75 0.76 0.78 1" density="600"/>
+    <geom name="plat_ar" type="box" size="0.0075 0.2100 0.0100" pos="-0.1415 0.0000 0.0100" rgba="0.75 0.76 0.78 1" density="600"/>
+    <geom name="plat_av" type="box" size="0.0075 0.2100 0.0100" pos="0.1415 0.0000 0.0100" rgba="0.75 0.76 0.78 1" density="600"/>
+    <geom name="plat_d" type="box" size="0.1340 0.0075 0.0100" pos="0.0000 -0.2025 0.0100" rgba="0.75 0.76 0.78 1" density="600"/>
+    <geom name="plat_g" type="box" size="0.1340 0.0075 0.0100" pos="0.0000 0.2025 0.0100" rgba="0.75 0.76 0.78 1" density="600"/>
+    <geom name="c1_av" type="box" size="0.0050 0.0290 0.0100" pos="0.0560 -0.1660 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c1_g" type="box" size="0.0925 0.0050 0.0100" pos="-0.0415 -0.1320 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <site name="comp_1" pos="-0.0415 -0.1660 0.010" size="0.012" group="0"/>
+    <geom name="c2_av" type="box" size="0.0050 0.0405 0.0100" pos="-0.0590 -0.0865 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c2_d" type="box" size="0.0350 0.0050 0.0100" pos="-0.0990 -0.1320 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c2_g" type="box" size="0.0350 0.0050 0.0100" pos="-0.0990 -0.0410 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <site name="comp_2" pos="-0.0990 -0.0865 0.010" size="0.012" group="0"/>
+    <geom name="c3_av" type="box" size="0.0050 0.0415 0.0100" pos="-0.0590 0.0055 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c3_d" type="box" size="0.0350 0.0050 0.0100" pos="-0.0990 -0.0410 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c3_g" type="box" size="0.0350 0.0050 0.0100" pos="-0.0990 0.0520 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <site name="comp_3" pos="-0.0990 0.0055 0.010" size="0.012" group="0"/>
+    <geom name="c4_av" type="box" size="0.0050 0.0690 0.0100" pos="0.0340 0.1260 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c4_d" type="box" size="0.0815 0.0050 0.0100" pos="-0.0525 0.0520 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <site name="comp_4" pos="-0.0525 0.1260 0.010" size="0.012" group="0"/>
+    <geom name="c5_ar" type="box" size="0.0050 0.0525 0.0100" pos="-0.0540 -0.0745 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c5_av" type="box" size="0.0050 0.0525 0.0100" pos="0.0560 -0.0745 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c5_d" type="box" size="0.0500 0.0050 0.0100" pos="0.0010 -0.1320 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c5_g" type="box" size="0.0500 0.0050 0.0100" pos="0.0010 -0.0170 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <site name="comp_5" pos="0.0010 -0.0745 0.010" size="0.012" group="0"/>
+    <geom name="c6_ar" type="box" size="0.0050 0.0295 0.0100" pos="-0.0540 0.0175 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c6_av" type="box" size="0.0050 0.0295 0.0100" pos="0.0560 0.0175 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c6_d" type="box" size="0.0500 0.0050 0.0100" pos="0.0010 -0.0170 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c6_g" type="box" size="0.0500 0.0050 0.0100" pos="0.0010 0.0520 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <site name="comp_6" pos="0.0010 0.0175 0.010" size="0.012" group="0"/>
+    <geom name="c7_ar" type="box" size="0.0050 0.0865 0.0100" pos="0.0560 -0.1085 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c7_g" type="box" size="0.0365 0.0050 0.0100" pos="0.0975 -0.0170 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <site name="comp_7" pos="0.0975 -0.1085 0.010" size="0.012" group="0"/>
+    <geom name="c8_ar" type="box" size="0.0050 0.0285 0.0100" pos="0.0560 0.0165 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c8_d" type="box" size="0.0365 0.0050 0.0100" pos="0.0975 -0.0170 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c8_g" type="box" size="0.0365 0.0050 0.0100" pos="0.0975 0.0500 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <site name="comp_8" pos="0.0975 0.0165 0.010" size="0.012" group="0"/>
+    <geom name="c9_ar" type="box" size="0.0050 0.0700 0.0100" pos="0.0340 0.1250 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <geom name="c9_d" type="box" size="0.0475 0.0050 0.0100" pos="0.0865 0.0500 0.0100" rgba="0.65 0.66 0.68 1" density="600"/>
+    <site name="comp_9" pos="0.0865 0.1250 0.010" size="0.012" group="0"/>
+  </body>
+</mujoco>

@@ -1,0 +1,122 @@
+================================================================================
+GUIDE DE TEST SUR ROBOT REEL UNITREE G1-D (PONT g1d_pont_reel.py)
+Workspace : /home/limace/tars_med_ws/tars_med_g1d_sim2real
+================================================================================
+
+REGLES STRICTES SUR PLACE
+-------------------------
+1. Aucun autre programme du depot ne doit tourner pendant l'essai (fermer le
+   cockpit de simulation, test_g1_d_live_sensors.py, test_g1_d_arms.py, etc.).
+   Le cockpit de simulation utilise le domaine DDS 1 par defaut (robot = 0).
+2. Ne JAMAIS se connecter en SSH aux ordinateurs du robot et ne JAMAIS lancer
+   de service sur le robot (teleimager-server ou autre).
+3. L'adresse IP du PC sur le reseau Ethernet est fournie par les mentors sur
+   place (ne jamais choisir une IP au hasard).
+4. Un mentor tient l'arret d'urgence (E-STOP) physique en main pendant toute la
+   duree de l'essai. Pas de mode --listen lors de l'essai.
+
+--------------------------------------------------------------------------------
+ETAPE 1 : PREPARATION DU ROBOT ET DU RESEAU
+--------------------------------------------------------------------------------
+1. Placer les bras du robot au repos le long du corps avant de lancer le script
+   (a l'arret du script, le robot relache les bras depuis cette pose de depart).
+2. Brancher le cable RJ45 entre le PC et le robot, puis appliquer l'adresse IP
+   donnee par les mentors sur l'interface Ethernet (ex: enp2s0) :
+   sudo nmcli con add type ethernet ifname enp2s0 con-name g1d ipv4.method manual ipv4.addresses <IP_DONNEE>/24 ipv4.never-default yes
+   sudo nmcli con up g1d
+3. Verifier le ping vers l'adresse donnee par les mentors :
+   ping -c 3 <IP_ROBOT_DONNEE>
+
+--------------------------------------------------------------------------------
+ETAPE 2 : DRY-RUN OBLIGATOIRE DEVANT LES MENTORS (AUCUN ENVOI)
+--------------------------------------------------------------------------------
+Se placer dans le dossier du projet :
+   cd /home/limace/tars_med_ws/tars_med_g1d_sim2real
+
+Lancer g1d_pont_reel.py SANS --envoyer (mode dry-run par defaut) :
+   .venv/bin/python g1d_pont_reel.py --interface enp2s0 --domain 0 --case 7 --jusqua Above
+
+A verifier a l'ecran :
+- "[BRIDGE] mode=DRY-RUN (AUCUN ENVOI) domain=0 iface=enp2s0"
+- "[BRIDGE] pose mesuree depart : ..." (angles reels lus sur rt/lowstate)
+- "[BRIDGE] plan valide (1 etapes, side=right) : Above ..."
+- Zero erreur IK (> 10 mm ou collision refusee avant tout envoi).
+
+--------------------------------------------------------------------------------
+ETAPE 3 : CASE 7 JUSQU'A L'ETAPE ABOVE SEULEMENT
+--------------------------------------------------------------------------------
+Avec l'accord des mentors et E-STOP en main :
+   .venv/bin/python g1d_pont_reel.py --interface enp2s0 --domain 0 --case 7 --jusqua Above --envoyer
+
+1. Le plan s'affiche d'abord ; appuyer sur Entree pour autoriser la
+   publication 250 Hz sur rt/lowcmd.
+2. Le bras s'arrete au-dessus de la case 7 (Above).
+3. Verifier a l'oeil avec les mentors que la pince Dex1 est bien centree
+   au-dessus de la case 7 avant d'aller plus loin.
+
+--------------------------------------------------------------------------------
+ETAPE 4 : CASE 7 ENTIERE
+--------------------------------------------------------------------------------
+Si l'alignement Above est valide :
+   .venv/bin/python g1d_pont_reel.py --interface enp2s0 --domain 0 --case 7 --envoyer
+
+Le script enchaine Above -> Descend -> Close -> Lift -> Lower -> Release ->
+Retract -> Return en attendant l'arrivee reelle de chaque etape (<= 0.01 rad)
+a vitesse bornee (0.7 rad/s epaules/coudes, 1.0 rad/s poignets, 2.0 rad/s pince).
+
+--------------------------------------------------------------------------------
+ETAPE 5 : ARRET PROPRE / URGENCE
+--------------------------------------------------------------------------------
+- Ctrl-C : remonte d'abord a Above si dans la case, puis ramene lentement le
+  bras a la pose de depart avant d'arreter le fil 250 Hz.
+- Si rt/lowstate se tait > 0.5 s : le pont fige immediatement la pose courante.
+- En cas d'anomalie : E-STOP physique tenu par le mentor.
+================================================================================
+
+================================================================================
+ETAPE 6 : TENDRE L'OBJET (OPTION --tendre)
+================================================================================
+A ne faire qu'apres l'etape 4 reussie, l'objet etant correctement saisi.
+
+   .venv/bin/python g1d_pont_reel.py --interface enp2s0 --domain 0 \
+       --case 7 --tendre --attente 5 --envoyer
+
+Au lieu de reposer l'objet dans sa case, le bras le tend a la personne :
+
+   Above -> Descend -> Close -> Lift -> Present -> Handover -> ClearReturn
+   -> AbductReturn -> Return
+
+- Present : bras tendu devant le robot, main a 498 mm devant le torse, 187 mm
+  sur le cote, 149 mm sous la hauteur d'epaule, doigts a 27 deg sous
+  l'horizontale. La pince reste fermee sur l'objet.
+- Le bras TIENT cette pose pendant --attente secondes (3 par defaut). C'est le
+  moment ou la personne prend l'objet. Mettre 8 ou 10 pour un premier essai.
+- Handover : la pince s'ouvre a la pre-ouverture de la case. Si personne n'a
+  pris l'objet, il TOMBE. Se mettre en position avant, main dessous.
+- Ctrl-C pendant Present ou apres : le bras est hors de la case, donc le
+  retour de securite ne repasse pas par Above, il va directement en
+  ClearReturn puis Return.
+
+Sans --tendre, la sequence de l'etape 4 est inchangee, etape pour etape.
+
+================================================================================
+ETAPE 7 : PORTER UNE PERFUSION (OPTION --porter)
+================================================================================
+Case virtuelle : aucun objet, aucune case, le bras ne va jamais au plateau.
+
+   .venv/bin/python g1d_pont_reel.py --interface enp2s0 --domain 0 \
+       --porter right --attente 30 --envoyer
+
+   Abduct -> Clear -> Carry -> ClearReturn -> AbductReturn -> Return
+
+- Carry : bras tendu devant, main a 524 mm devant le torse, 162 mm sur le
+  cote, a hauteur d'epaule, doigts a l'horizontale. Pince FERMEE : la main
+  sert de crochet.
+- Le bras tient la pose pendant --attente secondes, le temps d'accrocher la
+  poche. Prevoir large, 30 a 60 s.
+- --porter et --case s'excluent.
+
+Les deux postures sont des consignes articulaires fixes, pas des solutions
+d'IK : elles ne peuvent pas varier d'un lancement a l'autre. Leur chemin passe
+par le meme controle de collision a 20 ms que toutes les autres trajectoires.
+================================================================================

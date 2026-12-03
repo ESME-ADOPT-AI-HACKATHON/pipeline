@@ -1,0 +1,20 @@
+<mujoco model="ceinture">
+  <body name="ceinture" pos="-0.145 0.0 0.015">
+    <geom name="ceint_dos" type="box" size="0.0100 0.1400 0.0400" pos="0.0420 0.0000 0.0000" rgba="0.22 0.23 0.26 1" density="500"/>
+    <geom name="ceint1_fond" type="box" size="0.0380 0.0380 0.0040" pos="0.0000 -0.0940 -0.0400" rgba="0.22 0.23 0.26 1" density="500"/>
+    <geom name="ceint1_av" type="box" size="0.0040 0.0380 0.0400" pos="-0.0420 -0.0940 0.0000" rgba="0.22 0.23 0.26 1" density="500"/>
+    <geom name="ceint1_g" type="box" size="0.0380 0.0040 0.0400" pos="0.0000 -0.0520 0.0000" rgba="0.22 0.23 0.26 1" density="500"/>
+    <geom name="ceint1_d" type="box" size="0.0380 0.0040 0.0400" pos="0.0000 -0.1360 0.0000" rgba="0.22 0.23 0.26 1" density="500"/>
+    <site name="ceint_1" pos="0 -0.0940 -0.0360" size="0.010" group="0"/>
+    <geom name="ceint2_fond" type="box" size="0.0380 0.0380 0.0040" pos="0.0000 0.0000 -0.0400" rgba="0.22 0.23 0.26 1" density="500"/>
+    <geom name="ceint2_av" type="box" size="0.0040 0.0380 0.0400" pos="-0.0420 0.0000 0.0000" rgba="0.22 0.23 0.26 1" density="500"/>
+    <geom name="ceint2_g" type="box" size="0.0380 0.0040 0.0400" pos="0.0000 0.0420 0.0000" rgba="0.22 0.23 0.26 1" density="500"/>
+    <geom name="ceint2_d" type="box" size="0.0380 0.0040 0.0400" pos="0.0000 -0.0420 0.0000" rgba="0.22 0.23 0.26 1" density="500"/>
+    <site name="ceint_2" pos="0 0.0000 -0.0360" size="0.010" group="0"/>
+    <geom name="ceint3_fond" type="box" size="0.0380 0.0380 0.0040" pos="0.0000 0.0940 -0.0400" rgba="0.22 0.23 0.26 1" density="500"/>
+    <geom name="ceint3_av" type="box" size="0.0040 0.0380 0.0400" pos="-0.0420 0.0940 0.0000" rgba="0.22 0.23 0.26 1" density="500"/>
+    <geom name="ceint3_g" type="box" size="0.0380 0.0040 0.0400" pos="0.0000 0.1360 0.0000" rgba="0.22 0.23 0.26 1" density="500"/>
+    <geom name="ceint3_d" type="box" size="0.0380 0.0040 0.0400" pos="0.0000 0.0520 0.0000" rgba="0.22 0.23 0.26 1" density="500"/>
+    <site name="ceint_3" pos="0 0.0940 -0.0360" size="0.010" group="0"/>
+  </body>
+</mujoco>

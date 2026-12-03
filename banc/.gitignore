@@ -1,0 +1,46 @@
+# assets du mujoco_menagerie : symlink vers 35 Mo hors du repo
+assets
+
+# caches Python
+__pycache__/
+*.pyc
+
+# sauvegardes et versions de travail
+*.bak
+*.bak2
+*.bak3
+tars.ok
+tars.avant_echant
+
+# iterations de la saisie, remplacees par tars.py
+grasp.py
+grasp2.py
+grasp3.py
+grasp4.py
+grasp5.py
+grasp6.py
+
+# generateurs one-shot, remplaces par build_scene.py
+make_objets.py
+make_ceinture.py
+make_canettes.py
+make_tcp.py
+gen_plateau.py
+fixer.py
+fix_hanche.py
+.venv/
+*.v[0-9]
+*.old
+*.bak*
+SOLVEUR.md
+*.dex3
+*.mains
+*.py.*
+*.xml.*
+meshes_g1d
+*.avant_*
+objets_medicaux.xml
+g1_tars_medical.xml
+scene_medicale.xml
+# scenes avec le harnais, ecrites par make_harnais.py, regenerees
+*_harnais.xml
