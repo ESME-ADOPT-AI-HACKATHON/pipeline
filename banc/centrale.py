@@ -330,7 +330,7 @@ TENUE_ACTIVATION: float = 8.0   # secondes pendant lesquelles elle reste valable
 
 def traiter(phrase: str, metas: list[dict[str, Any]] | None = None,
             H: Any = None, vue: bool = False, conf: float = 0.6,
-            activation: bool = True, coordonnee: bool = False) -> dict[str, Any]:
+            activation: bool = True, centre_case: bool = False) -> dict[str, Any]:
     """Un mot entendu -> le geste. C'est le point d'entree du pole voix.
 
     Rend le dictionnaire de api.saisir_case, plus `compris`, `case_depuis`
@@ -355,50 +355,57 @@ def traiter(phrase: str, metas: list[dict[str, Any]] | None = None,
         r.update(compris="perfusion", case_depuis="case virtuelle")
         return r
     m = detection_de(nom, metas, conf)
-    pos, lacet, case, depuis = ou_exactement(nom, m, H)
+    if m is not None and H is not None and not centre_case:
+        return _saisir_pose_vue(phrase, nom, m, H, vue)
+    # Repli, ou --centre-case : la case de l'objet, visee en son centre.
+    _pos, _lacet, case, depuis = ou_exactement(nom, m, H)
     if case is None:
         return {"etat": "objet_inconnu", "compris": nom, "phrase": phrase, "tenu": False}
-    if not coordonnee:
-        # Defaut : la vision dit QUEL objet et DANS QUELLE case, le bras vise
-        # le centre de cette case. La coordonnee exacte n'est pas utilisee,
-        # parce que l'objet de la SCENE reste au centre de sa case : viser le
-        # point ou est l'objet REEL ferait fermer la pince a cote. Le geste
-        # au centre est celui qui est eprouve sur les 9 cases.
-        if pos is not None:
-            print(f"[CENTRALE] « {phrase} » -> {nom}, case {case} ({depuis}), "
-                  f"visee au centre de la case", flush=True)
-        else:
-            print(f"[CENTRALE] « {phrase} » -> {nom}, case {case} ({depuis})", flush=True)
-        r = dict(_api.saisir_case(case, vue=vue))
-        r.update(compris=nom, case_depuis=depuis, lacet=None)
-        return r
-    if pos is None:
-        print(f"[CENTRALE] « {phrase} » -> {nom}, case {case} ({depuis})", flush=True)
-        r = dict(_api.saisir_case(case, vue=vue))
-        r.update(compris=nom, case_depuis=depuis, lacet=None)
-        return r
-    import dataclasses
-    # Les mors s'ouvrent EN TRAVERS de l'axe de l'objet. Dans tars.py,
-    # u = [sin a, cos a] : 0 = ouverture selon y, 90 = selon x, donc la
-    # direction d'ouverture fait un angle (90 - a) avec x. La vouloir
-    # perpendiculaire au lacet psi de l'objet donne a = -psi.
-    nominal: float = float(_pr.PRISES[nom].angle)
-    mors: float = -float(lacet or 0.0)
-    ecart: float = abs(((mors - nominal + 90.0) % 180.0) - 90.0)
-    if ecart > 25.0:
-        # L'angle nominal n'est pas celui de l'objet : il est impose par la
-        # CASE, parce que les mors sont bien plus larges qu'epais et doivent
-        # entrer entre les bords. Un gros ecart annonce un contact avec la
-        # paroi, comme le rouleau de la case 8 ce matin.
-        print(f"[CENTRALE] attention : mors a {mors:+.1f} deg d'apres l'objet, "
-              f"{nominal:+.1f} attendu par la case, ecart {ecart:.0f} deg. "
-              f"Risque de toucher le bord.", flush=True)
-    prise = dataclasses.replace(_pr.PRISES[nom], angle=mors)
-    print(f"[CENTRALE] « {phrase} » -> {nom} en ({pos[0]:+.3f}, {pos[1]:+.3f}) m, "
-          f"lacet objet {lacet:+.1f} deg, mors {mors:+.1f} deg, "
-          f"approche par la case {case} ({depuis})", flush=True)
-    r = dict(_api._normalise(_pr.prendre(case, prise, vue=vue, objet=nom, pos=pos), nom, case))
-    r.update(compris=nom, case_depuis=depuis, lacet=lacet)
+    pourquoi = ("" if centre_case or m is None and H is None else
+                " ; objet non vu" if m is None else " ; homographie non reglee")
+    print(f"[CENTRALE] « {phrase} » -> {nom}, case {case} ({depuis}), "
+          f"visee au centre de la case{pourquoi}", flush=True)
+    r = dict(_api.saisir_case(case, vue=vue))
+    r.update(compris=nom, case_depuis=depuis, lacet=None)
+    return r
+
+
+def _saisir_pose_vue(phrase: str, nom: str, m: dict[str, Any], H: Any,
+                     vue: bool) -> dict[str, Any]:
+    """L'objet de la scene va a la pose vue, puis la pince va le chercher la.
+
+    Pixels -> metres du plateau par l'homographie, axe vu -> axe plateau,
+    puis jumeau.saisir_pose : objet deplace, point de prise transporte avec
+    lui, mors perpendiculaires a son axe dans la limite de ce que la case
+    laisse passer.
+    """
+    import jumeau as _J
+    x, y = float(m["x"]), float(m["y"])
+    xp, yp = _plan.point(H, x, y)
+    dx, dy = _J.decalage_plateau()
+    psi = None
+    if m.get("angle") is not None:
+        psi = _J._pliage(_plan.lacet(H, x, y, float(m["angle"])))
+    r = dict(_J.saisir_pose(nom, (xp + dx, yp + dy), psi, vue=vue))
+    lignes = [f"[CENTRALE] « {phrase} » -> {nom} vu en ({xp:+.3f}, {yp:+.3f}) m plateau"
+              + (f", axe {psi:+.1f} deg" if psi is not None else "")
+              + f" (conf {m.get('conf')})"]
+    if r.get("isotrope"):
+        lignes.append("           objet isotrope dans la scene : deplace, pas tourne")
+    else:
+        t = (f"           objet tourne de {r['dpsi']:+.1f} deg"
+             + (f" (demande {r['dpsi_voulu']:+.1f}, reduit pour ne pas traverser la paroi)"
+                if abs(r["dpsi"] - r["dpsi_voulu"]) > 0.5 else ""))
+        t += (f", mors {r['mors']:+.1f} deg"
+              + (f" (perpendiculaire {r['mors_voulu']:+.1f}, limite par la case)"
+                 if r.get("mors_borne") else " (perpendiculaire)"))
+        lignes.append(t)
+    if r.get("recale_mm", 0.0) > 0.5:
+        lignes.append(f"           objet rentre de {r['recale_mm']:.0f} mm dans sa case : "
+                      f"la pose vue traversait une paroi de la scene")
+    lignes.append(f"           approche par la case {r.get('case')}")
+    print("\n".join(lignes), flush=True)
+    r.update(compris=nom, case_depuis=f"vision (conf {m.get('conf')})", lacet=psi)
     return r
 
 
@@ -611,7 +618,7 @@ def _json_propre(o: Any) -> Any:
 
 
 def servir(port: int, H: Any, vue: bool, conf: float, activation: bool = True,
-           coordonnee: bool = False) -> int:
+           centre_case: bool = False) -> int:
     """Ecoute les machines de perception et joue ce qu'elles demandent.
 
     Une ligne de JSON par demande : {"phrase": "...", "metas": [...]}, ou
@@ -653,7 +660,7 @@ def servir(port: int, H: Any, vue: bool, conf: float, activation: bool = True,
                         d = _json.loads(ligne.decode("utf-8"))
                         r = traiter(str(d.get("phrase", "")), d.get("metas"), H,
                                     vue=vue, conf=conf, activation=activation,
-                                    coordonnee=coordonnee)
+                                    centre_case=centre_case)
                     except Exception as e:
                         r = {"etat": "erreur", "detail": str(e)}
                         print(f"[CENTRALE] erreur : {e}", flush=True)
@@ -687,10 +694,9 @@ def main() -> int:
     p.add_argument("--vitesse", type=float, default=4.0,
                    help="Facteur d'acceleration de l'AFFICHAGE avec --vue. 1 = vitesse "
                         "d'origine. La physique et le geste sont inchanges")
-    p.add_argument("--coordonnee", action="store_true",
-                   help="Viser la coordonnee exacte vue par la camera au lieu du centre "
-                        "de la case. L'objet de la scene restant au centre, la pince se "
-                        "ferme alors a cote de lui")
+    p.add_argument("--centre-case", action="store_true",
+                   help="Ancien comportement : viser le centre de la case de l'objet, "
+                        "sans le deplacer ni tenir compte de son orientation")
     p.add_argument("--rogne", default=None, help="Recadrage de la vision : x1,y1,x2,y2")
     p.add_argument("--conf", type=float, default=0.6, help="Confiance minimale d'une detection")
     p.add_argument("--serveur", action="store_true",
@@ -717,7 +723,7 @@ def main() -> int:
     boite_H: list[Any] = [_plan.charger()]
     H = boite_H[0]
     print("[CENTRALE] homographie : "
-          + ("reglee, saisie a la coordonnee vue" if H is not None
+          + ("reglee, saisie a la pose vue" if H is not None
              else "non reglee, saisie au centre de la case (voir plan_image.py)"), flush=True)
 
     def un_tour(phrase: str) -> None:
@@ -729,11 +735,11 @@ def main() -> int:
         metas, _ok = yeux.regarder()
         _dire(traiter(phrase, metas, boite_H[0], vue=bool(a.vue), conf=float(a.conf),
                       activation=not bool(a.sans_activation),
-                      coordonnee=bool(a.coordonnee)))
+                      centre_case=bool(a.centre_case)))
 
     if a.serveur:
         return servir(int(a.port), boite_H[0], bool(a.vue), float(a.conf),
-                      not bool(a.sans_activation), bool(a.coordonnee))
+                      not bool(a.sans_activation), bool(a.centre_case))
 
     if a.mot:
         un_tour(str(a.mot))

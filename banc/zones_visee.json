@@ -1,0 +1,97 @@
+{
+ "seringue": {
+  "mors": 0.0,
+  "u": [
+   -1.0,
+   1.0
+  ],
+  "v": [
+   -25.0,
+   25.0
+  ],
+  "u_borne": [
+   false,
+   false
+  ],
+  "v_borne": [
+   true,
+   true
+  ]
+ },
+ "pansement_thoracique": {
+  "mors": 90.0,
+  "u": [
+   -5.0,
+   6.0
+  ],
+  "v": [
+   -25.0,
+   25.0
+  ],
+  "u_borne": [
+   false,
+   true
+  ],
+  "v_borne": [
+   true,
+   true
+  ]
+ },
+ "ciseaux": {
+  "mors": 57.75,
+  "u": [
+   -4.0,
+   6.0
+  ],
+  "v": [
+   -5.0,
+   5.0
+  ],
+  "u_borne": [
+   false,
+   true
+  ],
+  "v_borne": [
+   false,
+   false
+  ]
+ },
+ "doliprane": {
+  "mors": 0.0,
+  "u": [
+   -6.0,
+   6.0
+  ],
+  "v": [
+   -25.0,
+   20.0
+  ],
+  "u_borne": [
+   true,
+   true
+  ],
+  "v_borne": [
+   true,
+   false
+  ]
+ },
+ "serum_phy": {
+  "mors": 90.0,
+  "u": [
+   -6.0,
+   6.0
+  ],
+  "v": [
+   -20.0,
+   20.0
+  ],
+  "u_borne": [
+   true,
+   true
+  ],
+  "v_borne": [
+   false,
+   false
+  ]
+ }
+}

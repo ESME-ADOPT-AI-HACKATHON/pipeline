@@ -33,6 +33,7 @@ from typing import Any
 
 import numpy as np
 
+import mors as _mors
 import plan_image as _plan
 
 # Doit rester d'accord avec YOLO_VERS_BANC de centrale.py. Duplique ici
@@ -51,6 +52,51 @@ VERT = (90, 240, 140)
 JAUNE = (0, 230, 255)
 ROUGE = (0, 0, 255)
 GRIS = (150, 150, 150)
+
+
+ORANGE = (0, 140, 255)
+
+
+def dessiner_pince(cv2: Any, vis: Any, H: np.ndarray, x: float, y: float,
+                   nom: str, angle_img: float | None) -> str:
+    """La pince telle que le bras l'orientera, dessinee sur l'objet.
+
+    Meme regle que le jumeau, via mors.py : perpendiculaire a l'axe vu,
+    puis ramenee dans la fenetre que la case laisse passer. Le trait orange
+    est la direction d'ouverture, les deux barres les mors. Si la case a
+    borne l'angle, le trait voulu est dessine en pointilles a cote.
+    """
+    xp, yp = _plan.point(H, x, y)
+    psi = None if angle_img is None else _mors.pliage(_plan.lacet(H, x, y, float(angle_img)))
+    a, voulu, borne = _mors.mors_pour(nom, psi)
+    Hinv = np.linalg.inv(H)
+
+    def px(xm: float, ym: float) -> tuple[int, int]:
+        v = Hinv @ np.array([xm, ym, 1.0])
+        return int(round(v[0] / v[2])), int(round(v[1] / v[2]))
+
+    def trace(ang: float, coul: Any, plein: bool) -> None:
+        ux, uy = _mors.ouverture(ang)
+        demi = 0.035                       # 70 mm d'ouverture dessinee
+        p1, p2 = px(xp - ux * demi, yp - uy * demi), px(xp + ux * demi, yp + uy * demi)
+        if plein:
+            cv2.line(vis, p1, p2, coul, 2)
+            for s in (-1.0, 1.0):          # les mors : barres perpendiculaires
+                cx, cy = xp + s * ux * demi, yp + s * uy * demi
+                q1 = px(cx - uy * 0.0145, cy + ux * 0.0145)
+                q2 = px(cx + uy * 0.0145, cy - ux * 0.0145)
+                cv2.line(vis, q1, q2, coul, 4)
+        else:
+            n = 12
+            for i in range(0, n, 2):
+                f1, f2 = -1.0 + 2.0 * i / n, -1.0 + 2.0 * (i + 1) / n
+                cv2.line(vis, px(xp + ux * demi * f1, yp + uy * demi * f1),
+                         px(xp + ux * demi * f2, yp + uy * demi * f2), coul, 1)
+
+    if borne:
+        trace(voulu, ORANGE, False)
+    trace(a, ORANGE, True)
+    return f"mors {a:+.0f}" + (f" (voulu {voulu:+.0f}, borne par la case)" if borne else "")
 
 
 def noms_des_cases() -> dict[int, str]:
@@ -177,6 +223,10 @@ def main() -> int:
             cv2.circle(vis, (x, y), 7, VERT, 2)
             cv2.drawMarker(vis, (x, y), VERT, cv2.MARKER_CROSS, 16, 2)
             etiq = f"{classe} {m.get('conf')}"
+            if H is not None and banc != "?":
+                etiq_mors = dessiner_pince(cv2, vis, H, float(x), float(y), banc, m.get("angle"))
+            else:
+                etiq_mors = ""
             if case is not None:
                 dedans = noms.get(case, "?")
                 etiq += f" -> case {case} ({dedans})"
@@ -185,6 +235,9 @@ def main() -> int:
             for coul, ep in ((( 0, 0, 0), 4), (JAUNE if case else VERT, 1)):
                 cv2.putText(vis, etiq, (x + 12, y - 8), cv2.FONT_HERSHEY_SIMPLEX,
                             0.45, coul, ep)
+                if etiq_mors:
+                    cv2.putText(vis, etiq_mors, (x + 12, y + 10), cv2.FONT_HERSHEY_SIMPLEX,
+                                0.42, coul if ep == 4 else ORANGE, ep)
             if m.get("angle") is not None:
                 t = np.radians(float(m["angle"]))
                 dx, dy = int(40 * np.cos(t)), int(-40 * np.sin(t))

@@ -1,0 +1,58 @@
+{
+ "seringue": {
+  "case": 1,
+  "psi": 0.0,
+  "isotrope": false,
+  "mors_nominal": 0.0,
+  "L_mm": 148.00000000000006,
+  "l_mm": 35.99999999999998
+ },
+ "serum_phy": {
+  "case": 4,
+  "psi": 0.0,
+  "isotrope": false,
+  "mors_nominal": 0.0,
+  "L_mm": 80.00000000000001,
+  "l_mm": 58.20000000000002
+ },
+ "pansement_thoracique": {
+  "case": 5,
+  "psi": -90.0,
+  "isotrope": false,
+  "mors_nominal": 90.0,
+  "L_mm": 87.00000000000001,
+  "l_mm": 58.00000000000002
+ },
+ "gaz": {
+  "case": 6,
+  "psi": 0.0,
+  "isotrope": false,
+  "mors_nominal": 0.0,
+  "L_mm": 69.99999999999999,
+  "l_mm": 30.399999999999995
+ },
+ "doliprane": {
+  "case": 7,
+  "psi": -90.0,
+  "isotrope": false,
+  "mors_nominal": 90.0,
+  "L_mm": 75.99999999999999,
+  "l_mm": 42.000000000000036
+ },
+ "rouleau": {
+  "case": 8,
+  "psi": 0.0,
+  "isotrope": true,
+  "mors_nominal": 90.0,
+  "L_mm": 35.020195424645074,
+  "l_mm": 35.02019757785008
+ },
+ "ciseaux": {
+  "case": 9,
+  "psi": -70.62909890059854,
+  "isotrope": false,
+  "mors_nominal": 57.75,
+  "L_mm": 147.1962176192666,
+  "l_mm": 68.13034536201111
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "seringue": {
+  "nominal": 0.0,
+  "bas": -5.0,
+  "haut": 10.0,
+  "borne_bas": false,
+  "borne_haut": false
+ },
+ "gaz": {
+  "nominal": 0.0,
+  "bas": -5.0,
+  "haut": 5.0,
+  "borne_bas": false,
+  "borne_haut": false
+ },
+ "pansement_thoracique": {
+  "nominal": 90.0,
+  "bas": -20.0,
+  "haut": 0.0,
+  "borne_bas": false,
+  "borne_haut": false
+ },
+ "ciseaux": {
+  "nominal": 57.75,
+  "bas": -5.0,
+  "haut": 15.0,
+  "borne_bas": false,
+  "borne_haut": false
+ }
+}
