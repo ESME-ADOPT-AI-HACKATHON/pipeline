@@ -1,3 +1,17 @@
+#Déploiement 
+
+Trois dépôts de notre organisation GitHub, ESME-ADOPT-AI-HACKATHON :
+
+pipeline : la centrale (voix, vision, robot), le pont sim2real vers le G1-D, DEPLOIEMENT.md et banc/JOUR_J.md pour les pannes.
+visual-recognition : le modèle YOLO du pôle vision.
+thomas : les maillages du G1-D et les objets médicaux, qui servent à générer la scène.
+
+Deux éléments viennent de l'extérieur, et la procédure les télécharge elle-même :
+
+le modèle vosk vosk-model-small-en-us-0.15, sur alphacephei.com ;
+le SDK Python Unitree, sur github.com/unitreerobotics/unitree_sdk2_python.
+
+
 # T.A.R.S.-Med
 
 Un Unitree G1-D tend à un soignant l'objet médical qu'on lui demande. On parle au micro, la caméra trouve l'objet sur le plateau, le bras va le chercher, le lève et le tend devant lui. Sans objet demandé, il peut aussi lever le bras droit à l'horizontale pour qu'on y accroche une poche de perfusion.
